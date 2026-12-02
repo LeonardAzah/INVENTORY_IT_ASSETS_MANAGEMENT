@@ -30,7 +30,7 @@ function forgetExpired(now: number) {
 }
 
 async function exchange(refresh: string): Promise<Tokens | null> {
-  const response = await backendPost('/auth/jwt/refresh/', { refresh });
+  const response = await backendPost('/auth/refresh/', { refresh });
   if (!response.ok) {
     return null;
   }

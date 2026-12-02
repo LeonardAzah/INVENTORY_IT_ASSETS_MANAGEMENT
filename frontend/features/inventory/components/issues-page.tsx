@@ -24,7 +24,6 @@ import { useListParams } from '@/lib/url/list-params';
 
 import { useIssueList, useWarehouseOptions } from '../api';
 import { employeeName, type Issue } from '../types';
-import { useRouter } from 'next/navigation';
 
 const FILTERS = [
   'warehouse',
@@ -100,7 +99,6 @@ const COLUMNS: Column<Issue>[] = [
 ];
 
 export function IssuesPage() {
-  const router = useRouter();
   const list = useListParams(FILTERS);
   const { data, error, isLoading, isFetching, refetch } = useIssueList(
     list.query,
@@ -110,7 +108,7 @@ export function IssuesPage() {
   const latest = today();
   const create = (
     <Can anyOf={['INVENTORY_ISSUE']}>
-      <Button onClick={() => router.push('/inventory/issues/new')}>
+      <Button render={<Link href="/inventory/issues/new" />}>
         <Plus aria-hidden />
         New issue
       </Button>

@@ -7,7 +7,6 @@ const PUBLIC_PREFIXES = [
   '/forgot-password',
   '/reset-password',
   '/activate',
-  '/styleguide',
   '/status',
 ];
 

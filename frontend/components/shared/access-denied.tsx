@@ -20,9 +20,7 @@ export function AccessDenied() {
         Your role and responsibilities do not include it. If you think they
         should, ask your administrator.
       </p>
-      <Button>
-        <Link href="/dashboard">Back to the dashboard</Link>
-      </Button>
+      <Button render={<Link href="/dashboard" />}>Back to the dashboard</Button>
     </div>
   );
 }

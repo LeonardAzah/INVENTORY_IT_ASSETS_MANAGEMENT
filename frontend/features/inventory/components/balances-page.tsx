@@ -8,7 +8,6 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 
 import { Can } from '@/components/shared/can';
 import { DataTable, type Column } from '@/components/shared/data-table';
@@ -124,7 +123,6 @@ const COLUMNS: Column<Balance>[] = [
 ];
 
 export function BalancesPage() {
-  const router = useRouter();
   const list = useListParams(FILTERS);
   const { data, error, isLoading, isFetching, refetch } = useBalanceList(
     list.query,
@@ -215,10 +213,10 @@ export function BalancesPage() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() =>
-                router.push(
-                  `/inventory/transactions?warehouse=${balance.warehouse.id}&item=${balance.item.id}`,
-                )
+              render={
+                <Link
+                  href={`/inventory/transactions?warehouse=${balance.warehouse.id}&item=${balance.item.id}`}
+                />
               }
             >
               <History aria-hidden />
@@ -228,10 +226,11 @@ export function BalancesPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() =>
-                  router.push(
-                    `/inventory/units?warehouse=${balance.warehouse.id}&item=${balance.item.id}`,
-                  )
+
+                render={
+                  <Link
+                    href={`/inventory/units?warehouse=${balance.warehouse.id}&item=${balance.item.id}`}
+                  />
                 }
                 aria-label={`Serial numbers of ${balance.item.name} in ${balance.warehouse.name}`}
               >
@@ -254,10 +253,11 @@ export function BalancesPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() =>
-                  router.push(
-                    `/inventory/adjustments/new?warehouse=${balance.warehouse.id}&item=${balance.item.id}`,
-                  )
+                render={
+                  <Link
+                    href={`/inventory/adjustments/new?warehouse=${balance.warehouse.id}&item=${balance.item.id}`}
+                    aria-label={`Adjust ${balance.item.name} in ${balance.warehouse.name}`}
+                  />
                 }
                 aria-label={`Adjust ${balance.item.name} in ${balance.warehouse.name}`}
               >

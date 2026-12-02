@@ -275,10 +275,12 @@ function NewDocument({
       );
     }
     const back = (
-      <Button variant="outline" size="sm">
-        <Link href={`/inventory/issues/${issue.data.id}`}>
-          Back to the issue
-        </Link>
+      <Button
+        render={<Link href={`/inventory/issues/${issue.data.id}`} />}
+        variant="outline"
+        size="sm"
+      >
+        Back to the issue
       </Button>
     );
     if (
@@ -805,10 +807,8 @@ function DocumentForm({
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           {/* After an uncertain outcome the document may already exist as shown here, so it can no longer be edited. */}
           {uncertain ? (
-            <Button asChild variant="outline">
-              <Link href={copy.listHref}>
-                Leave and check the {copy.listLabel.toLowerCase()}
-              </Link>
+            <Button render={<Link href={copy.listHref} />} variant="outline">
+              Leave and check the {copy.listLabel.toLowerCase()}
             </Button>
           ) : (
             <Button
@@ -1335,14 +1335,23 @@ function DocumentForm({
       </Card>
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         {kind === 'return' && !issue ? (
-          <Button asChild variant="ghost" className="sm:mr-auto">
-            <Link href="/inventory/issues">Find the issue instead</Link>
+          <Button
+            render={<Link href="/inventory/issues" />}
+            variant="ghost"
+            className="sm:mr-auto"
+          >
+            Find the issue instead
           </Button>
         ) : null}
-        <Button asChild variant="outline">
-          <Link href={issue ? `/inventory/issues/${issue.id}` : copy.listHref}>
-            Cancel
-          </Link>
+        <Button
+          render={
+            <Link
+              href={issue ? `/inventory/issues/${issue.id}` : copy.listHref}
+            />
+          }
+          variant="outline"
+        >
+          Cancel
         </Button>
         <Button type="submit">Review {copy.noun}</Button>
       </div>

@@ -23,7 +23,6 @@ import { useListParams } from '@/lib/url/list-params';
 
 import { useReceiptList, useWarehouseOptions } from '../api';
 import type { Receipt } from '../types';
-import { useRouter } from 'next/navigation';
 
 const FILTERS = [
   'warehouse',
@@ -79,7 +78,6 @@ const COLUMNS: Column<Receipt>[] = [
 ];
 
 export function ReceiptsPage() {
-  const router = useRouter();
   const list = useListParams(FILTERS);
   const { data, error, isLoading, isFetching, refetch } = useReceiptList(
     list.query,
@@ -89,7 +87,7 @@ export function ReceiptsPage() {
   const latest = today();
   const create = (
     <Can anyOf={['INVENTORY_RECEIVE', 'IT_STOCK_RECEIVE']}>
-      <Button onClick={() => router.push('/inventory/receipts/new')}>
+      <Button render={<Link href="/inventory/receipts/new" />}>
         <Plus aria-hidden />
         New receipt
       </Button>

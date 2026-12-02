@@ -1,5 +1,6 @@
 from django.http import Http404
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema
 from rest_framework import status as http
 
 from accounts import policy
@@ -20,6 +21,7 @@ class RegionITStaffView(BaseAPIView):
     region, with vacancies.
     For Administrators and for the region's own IT staff."""
 
+    @extend_schema(responses=serializers.ITStaffOutput)
     def get(self, request, pk):
         region = get_object_or_404(regions_for(request.user), pk=pk)
         context = policy.context_for(request.user)
@@ -51,6 +53,10 @@ class _WarehouseScoped:
         return get_object_or_404(selectors.warehouses_for(self.request.user), pk=self.kwargs["pk"])
 
 class StoreKeeperView(_WarehouseScoped, BaseAPIView):
+
+    @extend_schema(
+        request=serializers.StoreKeeperInput, responses={201: serializers.WarehouseOutput}
+    )
     def post(self, request, pk):
         warehouse = self.get_warehouse()
         serializer = serializers.StoreKeeperInput(data=request.data)
@@ -63,6 +69,7 @@ class StoreKeeperView(_WarehouseScoped, BaseAPIView):
             status=http.HTTP_201_CREATED,
         )
 
+    @extend_schema(request=serializers.ReasonInput, responses={200: None})
     def delete(self, request, pk):
         warehouse = self.get_warehouse()
         serializer = serializers.ReasonInput(data=request.data)

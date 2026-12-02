@@ -14,6 +14,7 @@ export type Option = {
   label: string;
 };
 
+/** Radix forbids an empty item value, so "no choice" travels as this and is mapped back to "". */
 const NONE = '__none__';
 
 type SelectFieldProps = {
@@ -31,6 +32,7 @@ type SelectFieldProps = {
   required?: boolean;
 };
 
+/** A dropdown over a fixed list of options, with an optional "none" entry. */
 export function SelectField({
   value,
   onChange,
@@ -45,7 +47,7 @@ export function SelectField({
   return (
     <Select
       value={value || (noneLabel ? NONE : '')}
-      onValueChange={(next) => onChange(next === NONE ? '' : (next as string))}
+      onValueChange={(next) => onChange(next === NONE ? '' : next)}
       disabled={disabled}
     >
       <SelectTrigger

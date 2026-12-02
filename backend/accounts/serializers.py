@@ -187,3 +187,15 @@ class PasswordResetRequestSerializer(djoser_serializers.SendEmailResetSerializer
 class AccountUpdateInput(StrictSerializer):
     email = serializers.EmailField(max_length=254)
     employee_id = id_field("employees.Employee", "employee")
+
+class TokenPairOutput(serializers.Serializer):
+    """Documentation of the sign-in response`)."""
+    access = serializers.CharField()
+    refresh = serializers.CharField()
+
+class GrantableRoleOutput(serializers.Serializer):
+    role = serializers.ChoiceField(choices=Role.choices)
+    label = serializers.CharField()
+    jurisdiction = serializers.ChoiceField(
+        choices=["region", "office", "department"], allow_null=True
+    )

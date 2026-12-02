@@ -5,9 +5,9 @@ from . import views
 account = "accounts/<uuid:pk>/"
 
 urlpatterns = [
-    path("auth/jwt/create/", views.TokenObtainPairView.as_view(), name="jwt-create"),
-    path("auth/jwt/refresh/", views.TokenRefreshView.as_view(), name="jwt-refresh"),
-    path("auth/jwt/verify/", views.TokenVerifyView.as_view(), name="jwt-verify"),
+    path("auth/login/", views.TokenObtainPairView.as_view(), name="jwt-create"),
+    path("auth/refresh/", views.TokenRefreshView.as_view(), name="jwt-refresh"),
+    path("auth/verify/", views.TokenVerifyView.as_view(), name="jwt-verify"),
     path("auth/logout/", views.LogoutView.as_view(), name="logout"),
     path("auth/users/me/", views.CurrentUserView.as_view({"get": "me"}), name="user-me"),
     path(

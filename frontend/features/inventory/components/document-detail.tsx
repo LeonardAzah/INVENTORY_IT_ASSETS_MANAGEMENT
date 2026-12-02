@@ -33,7 +33,6 @@ import {
   type UnitRef,
 } from '../types';
 import { SerialLinks } from './unit-fields';
-import { useRouter } from 'next/navigation';
 
 const BACK_LINK =
   'inline-flex items-center gap-1 self-start rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline pointer-coarse:min-h-11 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none';
@@ -125,14 +124,13 @@ export function DocumentShell({ query, found, noun, back, children }: Shell) {
 }
 
 export function Movements({ reference }: { reference: string }) {
-  const router = useRouter();
   return (
     <Button
       variant="outline"
-      onClick={() =>
-        router.push(
-          `/inventory/transactions?search=${encodeURIComponent(reference)}`,
-        )
+      render={
+        <Link
+          href={`/inventory/transactions?search=${encodeURIComponent(reference)}`}
+        />
       }
     >
       <History aria-hidden />
@@ -184,7 +182,6 @@ export function IssueDetail({ id }: { id: string }) {
 
 function LoadedIssue({ issue }: { issue: Issue }) {
   const me = useCurrentUser();
-  const router = useRouter();
   const outstanding = issue.lines.some(
     (line) => line.quantity !== line.returned_quantity,
   );
@@ -204,8 +201,8 @@ function LoadedIssue({ issue }: { issue: Issue }) {
             {/* Stock issued to a store never comes back on a return (ISSUE_TO_A_STORE). */}
             {mayReturn && outstanding && issue.employee ? (
               <Button
-                onClick={() =>
-                  router.push(`/inventory/returns/new?issue=${issue.id}`)
+                render={
+                  <Link href={`/inventory/returns/new?issue=${issue.id}`} />
                 }
               >
                 <Undo2 aria-hidden />

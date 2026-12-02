@@ -28,7 +28,6 @@ import {
   LINKED_OPTIONS,
   type StockReturn,
 } from '../types';
-import { useRouter } from 'next/navigation';
 
 const FILTERS = [
   'warehouse',
@@ -122,7 +121,6 @@ const COLUMNS: Column<StockReturn>[] = [
 ];
 
 export function ReturnsPage() {
-  const router = useRouter();
   const list = useListParams(FILTERS);
   const { data, error, isLoading, isFetching, refetch } = useReturnList(
     list.query,
@@ -132,7 +130,7 @@ export function ReturnsPage() {
   const latest = today();
   const create = (
     <Can anyOf={['INVENTORY_RETURN']}>
-      <Button onClick={() => router.push('/inventory/returns/new')}>
+      <Button render={<Link href="/inventory/returns/new" />}>
         <Plus aria-hidden />
         New return
       </Button>

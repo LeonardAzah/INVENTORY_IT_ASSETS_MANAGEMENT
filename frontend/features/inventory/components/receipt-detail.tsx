@@ -118,13 +118,16 @@ function Loaded({ receipt }: { receipt: Receipt }) {
         title={receipt.reference}
         description="A recorded receipt. It cannot be changed or deleted: a mistake is corrected by an adjustment."
         actions={
-          <Button asChild variant="outline">
-            <Link
-              href={`/inventory/transactions?search=${encodeURIComponent(receipt.reference)}`}
-            >
-              <History aria-hidden />
-              Movements
-            </Link>
+          <Button
+            render={
+              <Link
+                href={`/inventory/transactions?search=${encodeURIComponent(receipt.reference)}`}
+              />
+            }
+            variant="outline"
+          >
+            <History aria-hidden />
+            Movements
           </Button>
         }
       />

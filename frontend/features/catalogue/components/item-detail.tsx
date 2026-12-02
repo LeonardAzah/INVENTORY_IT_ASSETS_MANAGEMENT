@@ -136,7 +136,7 @@ function Loaded({ item }: { item: Item }) {
             {serialized && !isIT && seesStock ? (
               <Button
                 variant="outline"
-                onClick={() => router.push(`/inventory/units?item=${item.id}`)}
+                render={<Link href={`/inventory/units?item=${item.id}`} />}
               >
                 <ScanBarcode aria-hidden />
                 Serial numbers

@@ -127,9 +127,7 @@ export function SetPasswordForm({ mode, uid, token }: SetPasswordFormProps) {
           <AlertTitle>Done</AlertTitle>
           <AlertDescription>{text.done}</AlertDescription>
         </Alert>
-        <Button className="w-full">
-          <Link href="/login">Sign in</Link>
-        </Button>
+        <Button render={<Link href="/login" />}>Sign in</Button>
       </div>
     );
   }
@@ -148,17 +146,14 @@ export function SetPasswordForm({ mode, uid, token }: SetPasswordFormProps) {
           </AlertDescription>
         </Alert>
         {text.recover ? (
-          <Button
-            className="w-full"
-            onClick={() => router.push(text.recover.href)}
-          >
+          <Button className="w-full" render={<Link href={text.recover.href} />}>
             {text.recover.label}
           </Button>
         ) : null}
         <Button
           variant="outline"
           className="w-full"
-          onClick={() => router.push('/login')}
+          render={<Link href="/login" />}
         >
           Back to sign in
         </Button>

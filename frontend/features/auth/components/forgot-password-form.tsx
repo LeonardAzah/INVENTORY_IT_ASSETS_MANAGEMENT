@@ -16,10 +16,8 @@ import { applyServerErrors } from '@/lib/forms/server-errors';
 
 import { requestPasswordReset } from '../api';
 import { forgotPasswordSchema, type ForgotPasswordValues } from '../schemas';
-import { useRouter } from 'next/navigation';
 
 export function ForgotPasswordForm() {
-  const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const form = useForm<ForgotPasswordValues>({
     resolver: zodResolver(forgotPasswordSchema),
@@ -50,7 +48,7 @@ export function ForgotPasswordForm() {
         <Button
           variant="outline"
           className="w-full"
-          onClick={() => router.push('/login')}
+          render={<Link href="/login" />}
         >
           Back to sign in
         </Button>

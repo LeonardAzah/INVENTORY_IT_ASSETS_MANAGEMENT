@@ -13,9 +13,7 @@ export default function NotFound() {
       <p className="text-neutral-600">
         The page does not exist, or you do not have access to it.
       </p>
-      <Button>
-        <Link href="/dashboard">Back to the dashboard</Link>
-      </Button>
+      <Button render={<Link href="/dashboard" />}>Back to the dashboard</Button>
     </main>
   );
 }

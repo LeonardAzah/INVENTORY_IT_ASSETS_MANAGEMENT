@@ -17,7 +17,6 @@ export type ChangePasswordInput = {
   re_new_password: string;
 };
 
-/** What the emailed links carry, plus the password the person chooses. */
 export type SetPasswordInput = {
   uid: string;
   token: string;

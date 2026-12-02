@@ -46,6 +46,7 @@ import {
 } from '../types';
 import { BackLink, Detail } from './document-detail';
 import { SerialsInput, UnitChooser } from './unit-fields';
+import Link from 'next/link';
 
 const TEXTAREA =
   'w-full min-w-0 rounded-md border border-input bg-card px-3 py-2 text-base shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive md:text-sm';
@@ -405,7 +406,7 @@ function AdjustmentForm({
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           {/* After an uncertain outcome the adjustment may already exist as shown here, so it can no longer be edited. */}
           {uncertain ? (
-            <Button variant="outline" onClick={() => router.push(BACK.href)}>
+            <Button variant="outline" render={<Link href={BACK.href} />}>
               Leave and check the adjustments
             </Button>
           ) : (
@@ -687,7 +688,7 @@ function AdjustmentForm({
         </CardContent>
       </Card>
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button variant="outline" onClick={() => router.push(BACK.href)}>
+        <Button variant="outline" render={<Link href={BACK.href} />}>
           Cancel
         </Button>
         <Button type="submit">Review adjustment</Button>

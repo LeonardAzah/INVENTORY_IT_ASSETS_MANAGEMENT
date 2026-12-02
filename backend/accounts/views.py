@@ -1,6 +1,13 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.shortcuts import get_object_or_404
 from djoser import views as djoser_views
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import (
+    OpenApiParameter,
+    OpenApiResponse,
+    extend_schema,
+    extend_schema_view,
+)
 from rest_framework import serializers as drf_serializers
 from rest_framework import status as http
 from rest_framework.permissions import AllowAny
@@ -29,6 +36,12 @@ from .services import (
     roles,
 )
 
+NO_DATA = {200: None}
+BAD_CREDENTIALS = OpenApiResponse(description="Wrong email or password, or an inactive account.")
+
+@extend_schema_view(
+    post=extend_schema(responses={200: serializers.TokenPairOutput, 401: BAD_CREDENTIALS})
+)
 class TokenObtainPairView(EnvelopeMixin, jwt_views.TokenObtainPairView):
     viewer_may_write = True
     success_messages = {"POST": "Logged in successfully."}
@@ -46,6 +59,7 @@ class LogoutView(EnvelopeMixin, jwt_views.TokenBlacklistView):
     still be closed."""
     viewer_may_write = True
 
+    @extend_schema(responses={200: None})
     def post(self, request, *args, **kwargs):
         super().post(request, *args, **kwargs)
         return api_response(None, message="Logged out successfully.")
@@ -53,16 +67,19 @@ class LogoutView(EnvelopeMixin, jwt_views.TokenBlacklistView):
 class CurrentUserView(EnvelopeMixin, djoser_views.UserViewSet):
     pass
 
+@extend_schema_view(set_password=extend_schema(responses=NO_DATA))
 class SetPasswordView(EnvelopeMixin, djoser_views.UserViewSet):
     viewer_may_write = True 
     success_messages = {"POST": "Password changed successfully."}
 
+@extend_schema_view(reset_password=extend_schema(responses=NO_DATA))
 class ResetPasswordView(EnvelopeMixin, djoser_views.UserViewSet):
     viewer_may_write = True
     success_messages = {
         "POST": "If this email belongs to an active account, a reset link has been sent."
     }
 
+@extend_schema_view(reset_password_confirm=extend_schema(responses=NO_DATA))
 class ResetPasswordConfirmView(EnvelopeMixin, djoser_views.UserViewSet):
     viewer_may_write = True
     success_messages = {"POST": "Password reset successfully."}
@@ -102,6 +119,8 @@ class GrantableRolesView(BaseAPIView):
     """The roles the caller may give, each with the jurisdiction level it requires
     (`region`, `office`, `department`, or null), so that a form offers only what the
     backend will accept. Empty for a caller who grants no role."""
+
+    @extend_schema(responses=serializers.GrantableRoleOutput(many=True))
     def get(self, request):
         grantable = roles.grantable_roles(request.user)
         data = [
@@ -112,6 +131,10 @@ class GrantableRolesView(BaseAPIView):
         return api_response(data)
 
 class ProvisionView(BaseAPIView):
+
+    @extend_schema(
+        request=serializers.ProvisionInput, responses={201: serializers.AccountDetailOutput}
+    )
     def post(self, request):
         user = provisioning.provision(
             request.user, **_validated(serializers.ProvisionInput, request)
@@ -127,6 +150,7 @@ class ActivateView(BaseAPIView):
     authentication_classes = ()
     permission_classes = (AllowAny,)
 
+    @extend_schema(request=serializers.ActivateInput, responses={200: None})
     def post(self, request):
         data = _validated(serializers.ActivateInput, request)
         try:
@@ -143,6 +167,8 @@ class _ManagedAccountView(BaseAPIView):
         return get_object_or_404(selectors.users_for(self.request.user), pk=self.kwargs["pk"])
 
 class ResendInvitationView(_ManagedAccountView):
+    
+    @extend_schema(request=None, responses={202: None})
     def post(self, request, pk):
         invitations.resend(request.user, self.get_account())
         return api_response(
@@ -150,23 +176,31 @@ class ResendInvitationView(_ManagedAccountView):
         )
 
 class RevokeInvitationView(_ManagedAccountView):
+    
+    @extend_schema(request=None, responses={200: None})
     def post(self, request, pk):
         invitations.revoke(request.user, self.get_account())
         return api_response(None, message="Invitation revoked.")
 
 class RoleView(_ManagedAccountView):
+    
+    @extend_schema(request=serializers.RoleInput, responses=serializers.AccountDetailOutput)
     def post(self, request, pk):
         account = self.get_account()
         roles.set_role(request.user, account, **_validated(serializers.RoleInput, request))
         return api_response(_render(account.pk), message="Role updated successfully.")
 
 class DeactivateView(_ManagedAccountView):
+    
+    @extend_schema(request=serializers.ReasonInput, responses=serializers.AccountDetailOutput)
     def post(self, request, pk):
         account = self.get_account()
         management.deactivate(request.user, account, **_validated(serializers.ReasonInput, request))
         return api_response(_render(account.pk), message="Account deactivated.")
 
 class ReactivateView(_ManagedAccountView):
+
+    @extend_schema(request=serializers.ReasonInput, responses=serializers.AccountDetailOutput)
     def post(self, request, pk):
         account = self.get_account()
         management.reactivate(request.user, account, **_validated(serializers.ReasonInput, request))
@@ -192,6 +226,18 @@ def _responsibility_account(request, pk, code):
     return get_object_or_404(selectors.application_accounts(), pk=pk)
 
 class ResponsibilityCreateView(BaseAPIView):
+
+    @extend_schema(
+        request=serializers.ResponsibilityInput,
+        responses={201: serializers.AccountDetailOutput},
+        parameters=[
+            OpenApiParameter(
+                "replace",
+                OpenApiTypes.BOOL,
+                description="IT_ASSET_MANAGER only: replace the region's current one.",
+            )
+        ],
+    )
     def post(self, request, pk):
         data = _validated(serializers.ResponsibilityInput, request)
         code = data.pop("code")
@@ -210,6 +256,16 @@ class ResponsibilityCreateView(BaseAPIView):
         return api_response(_render(account.pk), message=message, status=http.HTTP_201_CREATED)
 
 class ResponsibilityDetailView(BaseAPIView):
+
+    @extend_schema(
+        request=serializers.ReasonInput,
+        responses={200: None},
+        parameters=[
+            OpenApiParameter(
+                "code", str, OpenApiParameter.PATH, enum=["STORE_KEEPER", "IT_ASSET_MANAGER"]
+            )
+        ],
+    )
     def delete(self, request, pk, code):
         if code not in ("STORE_KEEPER", "IT_ASSET_MANAGER"):
             return self.http_method_not_allowed(request)
@@ -246,6 +302,8 @@ class JurisdictionListCreateView(_AccountScoped, GenericListCreateViewAPI):
         return {"user": self.get_account()}
 
 class JurisdictionDetailView(_AccountScoped, BaseAPIView):
+
+    @extend_schema(responses={200: None})
     def delete(self, request, pk, jurisdiction_id):
         queryset = selectors.jurisdictions_of(self.get_account())
         jurisdiction = get_object_or_404(queryset, pk=jurisdiction_id)

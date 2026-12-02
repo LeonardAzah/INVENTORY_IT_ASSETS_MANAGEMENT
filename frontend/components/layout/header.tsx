@@ -15,6 +15,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuGroup,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -31,54 +32,65 @@ function AccountMenu() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger>
-        <Button
-          variant="ghost"
-          className="max-w-full min-w-0 gap-2 px-2"
-          aria-label={`Account menu for ${user.name}`}
-        >
-          <span className="bg-primary-50 text-primary-700 flex size-7 shrink-0 items-center justify-center rounded-full">
-            <UserRound className="size-4" aria-hidden />
-          </span>
-          <span className="hidden min-w-0 flex-col items-start leading-tight sm:flex">
-            <span className="max-w-40 truncate text-sm font-medium">
-              {user.name}
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            className="max-w-full min-w-0 gap-2 px-2"
+            aria-label={`Account menu for ${user.name}`}
+          >
+            <span className="bg-primary-50 text-primary-700 flex size-7 shrink-0 items-center justify-center rounded-full">
+              <UserRound className="size-4" aria-hidden />
             </span>
-            <span className="max-w-40 truncate text-xs font-normal text-neutral-600">
-              {roleLabel(user)}
+
+            <span className="hidden min-w-0 flex-col items-start leading-tight sm:flex">
+              <span className="max-w-40 truncate text-sm font-medium">
+                {user.name}
+              </span>
+              <span className="max-w-40 truncate text-xs font-normal text-neutral-600">
+                {roleLabel(user)}
+              </span>
             </span>
-          </span>
-          <ChevronDown
-            className="hidden size-4 shrink-0 text-neutral-500 sm:block"
-            aria-hidden
-          />
-        </Button>
-      </DropdownMenuTrigger>
+
+            <ChevronDown
+              className="hidden size-4 shrink-0 text-neutral-500 sm:block"
+              aria-hidden
+            />
+          </Button>
+        }
+      />
+
       <DropdownMenuContent
         align="end"
         className="w-64 max-w-[calc(100vw-2rem)]"
       >
-        <DropdownMenuLabel className="flex flex-col gap-0.5">
-          <span className="truncate font-medium">{user.name}</span>
-          <span className="truncate text-xs font-normal text-neutral-600">
-            {user.email}
-          </span>
-          <span className="truncate text-xs font-normal text-neutral-600">
-            {roleLabel(user)}
-          </span>
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem className={MENU_ITEM}>
-          <Link href="/account">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="flex flex-col gap-0.5">
+            <span className="truncate font-medium">{user.name}</span>
+            <span className="truncate text-xs font-normal text-neutral-600">
+              {user.email}
+            </span>
+            <span className="truncate text-xs font-normal text-neutral-600">
+              {roleLabel(user)}
+            </span>
+          </DropdownMenuLabel>
+
+          <DropdownMenuItem
+            render={<Link href="/account" />}
+            className={MENU_ITEM}
+          >
             <UserRound aria-hidden />
             Account
-          </Link>
-        </DropdownMenuItem>
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+
         <DropdownMenuSeparator />
+
         <DropdownMenuItem
           className={MENU_ITEM}
           disabled={logout.isPending}
-          onSelect={(event) => {
+          closeOnClick={false}
+          onClick={(event) => {
             event.preventDefault();
             logout.mutate();
           }}
@@ -97,6 +109,7 @@ export function Header() {
   const toggleSidebar = useUiStore((state) => state.toggleSidebar);
   const mobileNavOpen = useUiStore((state) => state.mobileNavOpen);
   const setMobileNavOpen = useUiStore((state) => state.setMobileNavOpen);
+
   const CollapseIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
 
   return (
@@ -111,6 +124,7 @@ export function Header() {
       >
         <Menu aria-hidden />
       </Button>
+
       <Button
         variant="ghost"
         size="icon"
@@ -121,6 +135,7 @@ export function Header() {
       >
         <CollapseIcon aria-hidden />
       </Button>
+
       <div className="ml-auto flex min-w-0 items-center">
         <AccountMenu />
       </div>

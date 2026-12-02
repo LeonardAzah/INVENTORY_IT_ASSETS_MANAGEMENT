@@ -1,4 +1,5 @@
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema
 
 from core.api.responses import api_response
 from core.api.views import (
@@ -33,6 +34,7 @@ class _EmployeeAction(BaseAPIView):
     service = None
     message = ""
 
+    @extend_schema(request=serializers.ReasonInput, responses=serializers.EmployeeOutput)
     def post(self, request, pk):
         employee = get_object_or_404(selectors.employees_for(request.user), pk=pk)
         serializer = serializers.ReasonInput(data=request.data)

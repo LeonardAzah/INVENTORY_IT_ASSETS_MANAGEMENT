@@ -22,7 +22,6 @@ import { ROW_LINK } from '@/features/accounts/components/shared';
 import { formatDateTime, today } from '@/lib/format/date';
 import { formatQuantity, isZeroQuantity } from '@/lib/format/quantity';
 import { useListParams } from '@/lib/url/list-params';
-import { useRouter } from 'next/navigation';
 
 import { useAdjustment, useAdjustmentList, useWarehouseOptions } from '../api';
 import {
@@ -132,7 +131,6 @@ const COLUMNS: Column<Adjustment>[] = [
 ];
 
 export function AdjustmentsPage() {
-  const router = useRouter();
   const list = useListParams(FILTERS);
   const { data, error, isLoading, isFetching, refetch } = useAdjustmentList(
     list.query,
@@ -142,7 +140,7 @@ export function AdjustmentsPage() {
   const latest = today();
   const create = (
     <Can anyOf={['INVENTORY_ADJUST']}>
-      <Button onClick={() => router.push('/inventory/adjustments/new')}>
+      <Button render={<Link href="/inventory/adjustments/new" />}>
         <Plus aria-hidden />
         New adjustment
       </Button>
